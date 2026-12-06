@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # 💧 Every Drop Matters – Smart Water Distribution Network
 SDG 6 · Clean Water & Sanitation · Dynamic Graph & Hydraulic Simulation.
 
@@ -21,3 +22,6 @@ Needs only Node.js 16+. No `npm install` required (zero dependencies).
 
 ## Demo tips
 Click **▶ Run Demo**, or click any pipe to toggle **Leak / Block / Maintenance / Restore** and watch affected areas, failure impact previews, and **Dijkstra / BFS / Widest** rerouting. Try **Trace BFS / DFS**, **Bio Trace** (with valve quarantine), **Peak Demand** surge slider, **Cascade**, **Suggest**, **Split view**, and **Graph X-Ray**!
+=======
+# Water-Network
+>>>>>>> d15ef44c1ced99efbe60fbb4e38c3602cd5d129d
