@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Every Drop Matters · Smart Water Network</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="bg"></div>
+  <div class="orb o1"></div>
+  <div class="orb o2"></div>
+  <div class="orb o3"></div>
+
+  <header>
+    <div>
+      <h1>💧 Every Drop Matters · <span>Smart Water Network</span></h1>
+      <div class="sub">SDG 6 · Clean Water &amp; Sanitation · Tarjan SPOF, Auto-Heal Routing, Priority Max-Flow &amp; Cascade</div>
+    </div>
+    <div class="head-controls">
+      <select id="presetSel" title="Load network preset">
+        <option value="default">Preset: Default City</option>
+        <option value="grid">Preset: Metro Grid</option>
+        <option value="valley">Preset: River Valley</option>
+        <option value="dual">Preset: Dual Reservoir</option>
+      </select>
+      <select id="algoSel" title="Alternative route algorithm">
+        <option value="dijkstra">Route: Dijkstra (Shortest)</option>
+        <option value="bfs">Route: BFS (Fewest Hops)</option>
+        <option value="cost">Route: Lowest Cost ($)</option>
+        <option value="widest">Route: Widest (Max Cap)</option>
+      </select>
+      <button id="bAutoHeal" class="heal-btn" title="One-click Auto-Heal & rank alternative paths">🩹 Auto-Heal</button>
+      <button id="bGraph" title="Inspect Adjacency List & Graph Algorithms">📊 Graph X-Ray</button>
+      <button id="bsnd" class="on" title="Toggle sound effects">🔊 Sound</button>
+      <button id="bdemo" class="hot">▶ Run Demo</button>
+      <span id="chip" class="chip ok">STABLE</span>
+    </div>
+  </header>
+
+  <main>
+    <section>
+      <div class="card">
+        <div id="ban"></div>
+        <div id="healBan">
+          <span id="healText"></span>
+          <div style="display:flex;gap:6px">
+            <button id="bBuildBypass" class="sm hot" style="display:none">🛠 Build #1 Bypass</button>
+            <button id="bClearHeal" class="sm">✖ Dismiss</button>
+          </div>
+        </div>
+        <div id="bioBan">
+          <span id="bioText"></span>
+          <div style="display:flex;gap:6px">
+            <button id="bQuarantine" class="sm hot">🛡 Isolate Valves</button>
+            <button id="bClearBio" class="sm">✖ Clear</button>
+          </div>
+        </div>
+
+        <div class="tools">
+          <button id="bl" title="Shortcut: 1">💧 Leak</button>
+          <button id="bb" title="Shortcut: 2">⛔ Block</button>
+          <button id="bm" title="Shortcut: 3">🔧 Maint</button>
+          <button id="br" title="Shortcut: 4">✅ Restore</button>
+          <button id="bra" title="Restore all disrupted pipes">♻ Restore All</button>
+          <span class="sep"></span>
+          <button id="ba" title="Click two nodes to connect">➕ Pipe</button>
+          <button id="bn" title="Place a new node on map">📍 Add Node</button>
+          <button id="bp" title="Toggle priority hospital/school">★ Priority</button>
+          <button id="bd" class="danger" title="Shortcut: Delete">🗑 Delete</button>
+          <span class="sep"></span>
+          <button id="bk" class="on" title="Tarjan bridges & articulation points">🛡 SPOF Finder</button>
+          <button id="bc" title="Simulate pressure surge chain reaction">⚡ Cascade</button>
+          <button id="bBfs" title="Animate BFS wave from reservoirs">🌊 BFS Wave</button>
+          <button id="bDfs" title="Animate DFS path from reservoirs">🔎 DFS Trace</button>
+          <button id="bBio" title="Simulate downstream contamination">☣️ Bio Trace</button>
+          <button id="bs" title="Find highest-impact new pipes">🧠 Suggest</button>
+          <button id="bv" title="Compare Live vs Baseline">◫ Split</button>
+        </div>
+
+        <div id="nodePicker" class="node-picker">
+          <span>Place node type (click anywhere on map):</span>
+          <button class="sm nt-btn on" data-nt="N">🏠 Neighbourhood</button>
+          <button class="sm nt-btn" data-nt="H">🏥 Hospital (Priority)</button>
+          <button class="sm nt-btn" data-nt="S">🏫 School (Priority)</button>
+          <button class="sm nt-btn" data-nt="K">🛢 Tank</button>
+          <button class="sm nt-btn" data-nt="T">⚙️ Treatment</button>
+          <button class="sm nt-btn" data-nt="R">🌊 Reservoir</button>
+          <button id="bCancelPlace" class="sm">Cancel</button>
+        </div>
+
+        <div class="demand-bar">
+          <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center">
+            <div class="demand-ctrl">
+              <span>⏱ Peak Demand:</span>
+              <input type="range" id="demandRange" min="0.6" max="2.0" step="0.1" value="1.0">
+              <b id="demandVal">1.0x</b>
+            </div>
+            <div class="demand-ctrl">
+              <span>🚰 Supply Limit:</span>
+              <input type="range" id="supplyRange" min="35" max="100" step="5" value="100">
+              <b id="supplyVal">100%</b>
+            </div>
+          </div>
+          <span id="priPill" class="pri-pill">🏥🏫 Priority Served: 100%</span>
+        </div>
+
+        <div id="maps">
+          <div class="mp" id="mp1">
+            <span class="mp-lbl" id="lbl1">LIVE NETWORK · DRAG NODES · HOVER FOR SPOF TELEMETRY</span>
+            <div id="mapTip" class="map-tip"></div>
+            <svg id="svg" viewBox="0 0 880 540"></svg>
+          </div>
+          <div class="mp" id="mp2" style="display:none">
+            <span class="mp-lbl">BASELINE (ALL PIPES HEALTHY)</span>
+            <svg id="svg2" viewBox="0 0 880 540"></svg>
+          </div>
+        </div>
+
+        <div class="leg">
+          <span><i style="background:#38bdf8"></i>Reservoir</span>
+          <span><i style="background:#a78bfa"></i>Treatment</span>
+          <span><i style="background:#fbbf24"></i>Tank / SPOF</span>
+          <span><i style="background:#34d399"></i>Neighbourhood / Priority 🏥🏫</span>
+          <span>▶ Flow arrows &amp; gold priority droplets</span>
+          <span>Dashed ring = Articulation point · ! = Bridge pipe</span>
+          <span>Emerald/Cyan dashes = Auto-Heal reroute</span>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:12px">
+        <h3>
+          <span>⏪ Time Travel &amp; Export</span>
+          <span style="display:flex;gap:6px">
+            <button id="bUndo" class="sm">◀ Undo</button>
+            <button id="bRedo" class="sm">▶ Redo</button>
+            <button id="bExport" class="sm">⬇ JSON</button>
+            <button id="bImport" class="sm">⬆ Import</button>
+            <button id="bReport" class="sm">📄 Report</button>
+            <input type="file" id="importFile" accept=".json" style="display:none">
+          </span>
+        </h3>
+        <div class="tl-row">
+          <input type="range" id="tl" min="0" max="0" value="0">
+          <span class="sub" id="tlStep">Step 0 / 0</span>
+        </div>
+        <div class="sub" style="margin-top:4px">Scrub the timeline or use Undo/Redo to replay every network change, cascade, or Auto-Heal action.</div>
+      </div>
+    </section>
+
+    <aside>
+      <div class="card" id="inspectorCard">
+        <h3>🔍 Selected Inspector</h3>
+        <div id="inspector" class="sub">Click any node or pipe on the map to inspect its live telemetry, capacity, failure impact, and adjacency connections.</div>
+      </div>
+
+      <div class="card">
+        <h3>📊 Status Summary &amp; Resilience</h3>
+        <div class="gauge">
+          <div id="gauge"></div>
+          <div class="kpi-grid">
+            <div><div class="big">People short</div><b id="short" style="font-size:20px">0</b></div>
+            <div><div class="big">Water lost</div><b id="loss" style="font-size:18px">0 <small>L/m</small></b></div>
+            <div><div class="big">Avg pressure</div><b id="avgPsi" style="font-size:16px">0 <small>PSI</small></b></div>
+            <div><div class="big">Demand met</div><b id="demPct" style="font-size:16px">100%</b></div>
+          </div>
+        </div>
+        <div class="tiles">
+          <div class="t"><small>Connected nodes</small><b id="s1">0 / 0</b></div>
+          <div class="t"><small>Affected areas</small><b id="s2">0</b></div>
+          <div class="t"><small>Broken pipes</small><b id="s3">0</b></div>
+          <div class="t"><small>Alt paths found</small><b id="s4">0</b></div>
+          <div class="t"><small>Critical SPOFs</small><b id="s5">0</b></div>
+          <div class="t"><small>Total flow</small><b id="s6">0</b></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>🛡 Critical SPOF Finder <span class="sub" id="spofCount"></span></h3>
+        <div id="spofList" class="sub">No single points of failure detected.</div>
+      </div>
+
+      <div class="card">
+        <h3>🏥🏫 Water Served (Priority First)</h3>
+        <div id="served"></div>
+      </div>
+
+      <div class="card">
+        <h3>🩹 Auto-Heal · Ranked Alternatives</h3>
+        <div id="routes"></div>
+      </div>
+
+      <div class="card">
+        <h3>🧠 AI Pipe Suggestions</h3>
+        <div id="sugs" class="sub">Press “Suggest” to find high-impact redundant pipes.</div>
+      </div>
+
+      <div class="card">
+        <h3>📜 Event Log</h3>
+        <div id="log"></div>
+      </div>
+    </aside>
+  </main>
+
+  <div id="graphModal" class="modal-back">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <h2 style="margin:0;font-size:17px">📊 Graph Engine &amp; Live Adjacency List</h2>
+          <div class="sub" id="graphStats"></div>
+        </div>
+        <button id="bCloseGraph">✖ Close</button>
+      </div>
+      <div class="modal-grid">
+        <div>
+          <h3 style="margin:0 0 6px;font-size:11px;color:var(--mu);text-transform:uppercase">Adjacency List (Live Graph)</h3>
+          <div id="adjTable" class="adj-table"></div>
+        </div>
+        <div>
+          <h3 style="margin:0 0 6px;font-size:11px;color:var(--mu);text-transform:uppercase">Algorithm X-Ray</h3>
+          <div id="algoXray"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
